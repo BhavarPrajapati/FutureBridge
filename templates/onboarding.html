@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+  <style>
+    .note { font-size: 13px; color: var(--muted); }
+    .optional { font-size: 12px; color: var(--muted); }
+    .section { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.1); }
+  </style>
+
+  <h2>Tell us about your finances</h2>
+  <div class="muted">We’ll personalize your dashboard from this info</div>
+
+  <form method="POST" action="{{ url_for('onboarding') }}" enctype="multipart/form-data">
+    <div class="row" style="grid-template-columns: 1fr 1fr; gap: 28px; align-items: end; margin-top: 12px;">
+      <div style="min-width: 280px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px;">
+        <label for="user_role">User role</label>
+        <input id="user_role" name="user_role" type="text" placeholder="e.g., Gig worker, Business owner" required />
+      </div>
+      <div style="min-width: 280px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px;">
+        <label for="location">Location</label>
+        <input id="location" name="location" type="text" placeholder="City, Country" required />
+      </div>
+    </div>
+
+    <div class="row" style="grid-template-columns: 1fr 1fr; gap: 28px; align-items: end; margin-top: 12px;">
+      <div style="min-width: 280px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px;">
+        <label for="monthly_income">Total monthly income</label>
+        <input id="monthly_income" name="monthly_income" type="number" step="0.01" placeholder="50000" required />
+      </div>
+      <div style="min-width: 280px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px;">
+        <label for="daily_income">One day income</label>
+        <input id="daily_income" name="daily_income" type="number" step="0.01" placeholder="2000" required />
+      </div>
+    </div>
+
+    <div>
+      <label for="goals">Goals</label>
+      <input id="goals" name="goals" type="text" placeholder="e.g., Emergency fund, Tax saving, Travel" />
+    </div>
+
+    <div>
+      <label for="desired_saving">How much want saving the money</label>
+      <input id="desired_saving" name="desired_saving" type="number" step="0.01" placeholder="10000" />
+      <div class="optional">Optional – we’ll suggest if left blank</div>
+    </div>
+
+    <div class="section">
+      <div class="muted">Optional connections (one or both)</div>
+      <div class="row">
+        <div>
+          <label>Connect with bank account</label>
+          <button class="btn secondary" type="button" disabled>Connect bank account (coming soon)</button>
+          <div class="optional">Placeholder for bank linking</div>
+        </div>
+        <div>
+          <label for="csv_file">Connect with CSV file</label>
+          <input id="csv_file" name="csv_file" type="file" accept=".csv" />
+          <div class="optional">Upload past transactions CSV (optional)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions" style="margin-top:12px">
+      <button class="btn" type="submit">Find my dashboard</button>
+    </div>
+  </form>
+{% endblock %}
+

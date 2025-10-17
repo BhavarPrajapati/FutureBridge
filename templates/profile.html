@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card legacy">
+  <h2>Profile</h2>
+  <div class="muted">Manage your information</div>
+
+  <form method="POST" action="{{ url_for('profile_page') }}" style="margin-top:10px">
+    <div class="row">
+      <div>
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" value="{{ user.name }}" />
+      </div>
+      <div>
+        <label for="age">Age</label>
+        <input id="age" name="age" type="number" value="{{ user.age }}" />
+      </div>
+    </div>
+    <div>
+      <label>Email</label>
+      <input type="email" value="{{ user.email }}" disabled />
+    </div>
+    <div class="actions">
+      <button class="btn" type="submit">Save changes</button>
+    </div>
+  </form>
+
+  <h3 style="margin-top:16px">Latest onboarding data</h3>
+  <div class="row">
+    <div>
+      <label>Role</label>
+      <input type="text" value="{{ profile.user_role if profile else '' }}" disabled />
+    </div>
+    <div>
+      <label>Location</label>
+      <input type="text" value="{{ profile.location if profile else '' }}" disabled />
+    </div>
+  </div>
+  <div class="row">
+    <div>
+      <label>Monthly income</label>
+      <input type="text" value="{{ profile.monthly_income if profile else '' }}" disabled />
+    </div>
+    <div>
+      <label>Daily income</label>
+      <input type="text" value="{{ profile.daily_income if profile else '' }}" disabled />
+    </div>
+  </div>
+  <div>
+    <label>Goals</label>
+    <input type="text" value="{{ profile.goals if profile else '' }}" disabled />
+  </div>
+  <div>
+    <label>Desired saving</label>
+    <input type="text" value="{{ profile.desired_saving if profile else '' }}" disabled />
+  </div>
+  <div>
+    <label>CSV file</label>
+    <input type="text" value="{{ profile.csv_filename if profile else '' }}" disabled />
+  </div>
+</div>
+{% endblock %}

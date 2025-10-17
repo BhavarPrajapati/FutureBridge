@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>Welcome back</h2>
+  <div class="muted">Log in to continue</div>
+  <form method="POST" action="{{ url_for('login') }}">
+    <div>
+      <label for="email">Email</label>
+      <input id="email" type="email" name="email" placeholder="you@example.com" required />
+    </div>
+    <div>
+      <label for="password">Password</label>
+      <input id="password" type="password" name="password" placeholder="••••••••" required />
+    </div>
+    <div class="actions">
+      <button class="btn" type="submit">Login</button>
+      <div class="center muted">No account?
+        <a href="{{ url_for('register') }}">Create one</a>
+      </div>
+    </div>
+  </form>
+{% endblock %}
+

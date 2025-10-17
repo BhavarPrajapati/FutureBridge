@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FutureBridge</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --card: #111827;
+        --muted: #94a3b8;
+        --text: #e5e7eb;
+        --accent: #22c55e;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+        --info: #3b82f6;
+        --teal: #14b8a6;
+      }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        background: radial-gradient(1200px 800px at 10% 10%, #0b1220, var(--bg));
+        color: var(--text);
+        min-height: 100vh;
+        padding: 0;
+      }
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        padding: 16px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand .logo {
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(120px 80px at 0% 0%, rgba(34,197,94,0.35), rgba(34,197,94,0.05));
+        border: 1px solid rgba(34,197,94,0.4);
+        color: var(--accent);
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 18px;
+      }
+      .brand-text h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+      }
+      .brand-text .subtitle {
+        color: var(--muted);
+        font-size: 14px;
+        margin-top: 2px;
+      }
+      .navlinks {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+      }
+      .navlink {
+        padding: 10px 16px;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 8px;
+        text-decoration: none;
+        color: var(--text);
+        font-weight: 500;
+        transition: all 0.2s;
+      }
+      .navlink:hover {
+        background: rgba(255,255,255,0.05);
+        border-color: var(--accent);
+      }
+      .navlink.active {
+        background: var(--accent);
+        color: #052e16;
+        border-color: var(--accent);
+      }
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: 300px 1fr 300px;
+        gap: 24px;
+        min-height: 600px;
+      }
+      .column {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .card {
+        background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 16px;
+        padding: 20px;
+        backdrop-filter: blur(8px);
+      }
+      .card h3 {
+        margin: 0 0 12px 0;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .status-indicator {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 18px;
+      }
+      .status-green { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3); color: var(--accent); }
+      .status-yellow { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3); color: var(--warning); }
+      .status-red { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: var(--danger); }
+      .status-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+      }
+      .status-dot.green { background: var(--accent); }
+      .status-dot.yellow { background: var(--warning); }
+      .status-dot.red { background: var(--danger); }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+      }
+      .chart-container {
+        position: relative;
+        height: 300px;
+        margin: 16px 0;
+      }
+      .chart-container.large {
+        height: 400px;
+      }
+      .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 4px;
+        overflow: hidden;
+        margin: 8px 0;
+      }
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), var(--teal));
+        transition: width 0.3s ease;
+      }
+      .activity-log {
+        max-height: 200px;
+        overflow-y: auto;
+      }
+      .log-entry {
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+        font-size: 14px;
+      }
+      .log-entry:last-child {
+        border-bottom: none;
+      }
+      .log-entry.green { color: var(--accent); }
+      .log-entry.yellow { color: var(--warning); }
+      .log-entry.red { color: var(--danger); }
+      .btn {
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: 1px solid rgba(255,255,255,0.12);
+        background: linear-gradient(180deg, rgba(34,197,94,0.9), rgba(34,197,94,0.7));
+        color: #052e16;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+        transition: all 0.2s;
+      }
+      .btn:hover {
+        background: linear-gradient(180deg, rgba(34,197,94,1), rgba(34,197,94,0.8));
+        transform: translateY(-1px);
+      }
+      .btn.secondary {
+        background: transparent;
+        color: var(--text);
+      }
+      .btn.secondary:hover {
+        background: rgba(255,255,255,0.05);
+      }
+      .alerts {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .alert {
+        padding: 12px 16px;
+        border-radius: 8px;
+        border: 1px solid rgba(255,255,255,0.12);
+        font-size: 14px;
+        max-width: 400px;
+        animation: slideIn 0.3s ease;
+      }
+      .alert.success { background: rgba(34,197,94,0.12); color: #a7f3d0; border-color: rgba(34,197,94,0.25); }
+      .alert.danger { background: rgba(239,68,68,0.12); color: #fecaca; border-color: rgba(239,68,68,0.25); }
+      .alert.warning { background: rgba(245,158,11,0.12); color: #fde68a; border-color: rgba(245,158,11,0.25); }
+      .alert.info { background: rgba(59,130,246,0.12); color: #bfdbfe; border-color: rgba(59,130,246,0.25); }
+      @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+      .metric-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 12px 0;
+      }
+      .metric {
+        text-align: center;
+        padding: 12px;
+        background: rgba(255,255,255,0.03);
+        border-radius: 8px;
+        border: 1px solid rgba(255,255,255,0.08);
+      }
+      .metric-value {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .metric-label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      /* Legacy styles for other pages */
+      .card.legacy {
+        background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+        width: 100%;
+        max-width: 980px;
+        padding: 28px;
+        backdrop-filter: blur(8px);
+      }
+      form { display: grid; gap: 14px; margin-top: 10px; }
+      label { font-size: 14px; color: var(--muted); }
+      input, select {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid rgba(255,255,255,0.12);
+        background: rgba(255,255,255,0.03);
+        color: var(--text);
+        outline: none;
+      }
+      input:focus, select:focus { border-color: rgba(34,197,94,0.6); box-shadow: 0 0 0 3px rgba(34,197,94,0.15); }
+      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .actions { display: grid; gap: 8px; margin-top: 4px; }
+      h1, h2, h3 { margin: 0 0 12px 0; }
+      .muted { color: var(--muted); }
+      .center { text-align: center; }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div class="brand">
+          <div class="logo">FB</div>
+          <div class="brand-text">
+            <h1>FutureBridge</h1>
+            <div class="subtitle">Finance for Gig Workers & SMBs</div>
+          </div>
+        </div>
+        <div class="navlinks">
+          <a class="navlink {% if request.endpoint == 'platform' %}active{% endif %}" href="{{ url_for('platform') }}">Dashboard</a>
+          <a class="navlink {% if request.endpoint == 'savings' %}active{% endif %}" href="{{ url_for('savings') }}">Savings{% if total_savings is defined %}: ₹{{ '%.0f'|format(total_savings) }}{% endif %}</a>
+          <a class="navlink {% if request.endpoint == 'profile_page' %}active{% endif %}" href="{{ url_for('profile_page') }}">Profile</a>
+          <a class="navlink" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+      </div>
+
+      <div class="alerts">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+      </div>
+
+      {% block content %}{% endblock %}
+    </div>
+  </body>
+</html>
+

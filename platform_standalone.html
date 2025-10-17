@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FutureBridge AI Coach</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { 
+            font-family: sans-serif; 
+            background-color: #0d1117; 
+            color: #c9d1d9; 
+            margin: 0;
+            padding: 0;
+        }
+        .dashboard-container { 
+            display: grid; 
+            grid-template-columns: 25% 50% 25%; 
+            gap: 20px; 
+            padding: 20px; 
+        }
+        .card { 
+            background-color: #161b22; 
+            padding: 20px; 
+            border-radius: 6px; 
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); 
+        }
+        .status-card { 
+            background-color: {% if data.health_color == 'red' %} #a30000 {% elif data.health_color == 'orange' %} #b08800 {% else %} #1f6f26 {% endif %}; 
+        }
+        .log-item { 
+            margin-bottom: 10px; 
+            border-left: 3px solid #30363d; 
+            padding-left: 10px; 
+        }
+        .header {
+            background-color: #161b22; 
+            padding: 15px; 
+            display: flex; 
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            margin: 0;
+            color: #c9d1d9;
+        }
+        .header button {
+            background-color: #238636; 
+            color: white; 
+            border: none;
+            padding: 8px 16px;
+            margin-left: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .header button:hover {
+            background-color: #2ea043;
+        }
+        .metric-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .metric {
+            text-align: center;
+            padding: 10px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+        }
+        .metric-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #22c55e;
+        }
+        .metric-label {
+            font-size: 12px;
+            color: #8b949e;
+            margin-top: 4px;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 15px;
+        }
+        .chart-container.large {
+            height: 400px;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #22c55e, #16a34a);
+            transition: width 0.3s ease;
+        }
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        .status-dot.green { background-color: #22c55e; }
+        .status-dot.yellow { background-color: #eab308; }
+        .status-dot.red { background-color: #ef4444; }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        .activity-log {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .log-entry {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+        .log-entry.green {
+            border-left-color: #22c55e;
+        }
+        .log-entry.yellow {
+            border-left-color: #eab308;
+        }
+        .log-entry.red {
+            border-left-color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>FutureBridge | Finance for Gig Workers & SMBs</h1>
+        <div>
+            <button>Dashboard</button> 
+            <button>Profile</button> 
+            <button>Logout</button>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Column 1: AI Action & Status -->
+        <div class="column-1">
+            <!-- Financial Health Meter -->
+            <div class="card status-card">
+                <h2>Financial Health</h2>
+                <h3 style="margin-top: 10px;">{{ data.health_status }}</h3>
+            </div>
+            
+            <!-- AI Co-Pilot Activity Log -->
+            <div class="card" style="margin-top: 20px;">
+                <h2>AI Co-Pilot Activity Log</h2>
+                {% for log_entry in data.ai_activity_log %}
+                    <p class="log-item">{{ log_entry.log }} <br><small style="color:#8b949e">{{ log_entry.time }}</small></p>
+                {% endfor %}
+            </div>
+
+            <!-- Safe Buffer Status -->
+            <div class="card" style="margin-top: 20px;">
+                <h2>Safe Buffer Status</h2>
+                <p>Available Balance: <strong>{{ data.available_balance }}</strong></p>
+                <p>Required Buffer: <strong style="color: #4CAF50;">{{ data.required_buffer }}</strong></p>
+            </div>
+        </div>
+
+        <!-- Column 2: Visual Data & Prediction -->
+        <div class="column-2">
+            <!-- Income Volatility Predictor Chart -->
+            <div class="card">
+                <h2>Income Volatility Predictor (IVP)</h2>
+                <p>Total Safe Income Forecast (7 Days): <strong>{{ data.total_safe_income }}</strong></p>
+                <canvas id="ivpChart"></canvas>
+            </div>
+
+            <!-- Impulse Spending Analysis -->
+            <div class="card" style="margin-top: 20px;">
+                <h2>Impulse Spending Analysis</h2>
+                <canvas id="spendingChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Column 3: Goals & Historical Context -->
+        <div class="column-3">
+            <!-- Behavioral Coach -->
+            <div class="card" style="background-color: {% if 'IMPULSE' in data.nudge_advice %} #b08800 {% else %} #1f6f26 {% endif %};">
+                <h2>FutureBridge Advice</h2>
+                <p>{{ data.nudge_advice }}</p>
+                <button style="margin-top: 10px; padding: 10px; background-color: #238636; border: none; color: white;">Take Action Now</button>
+            </div>
+
+            <!-- Goal Progress -->
+            <div class="card" style="margin-top: 20px;">
+                <h2>Goal Progress</h2>
+                <p>Rent/Fixed Bills: {{ data.current_rent_saved }} / {{ data.rent_goal_amount }}</p>
+                <progress value="{{ data.rent_progress_percent }}" max="100"></progress> {{ data.rent_progress_percent }}%
+                
+                <p style="margin-top: 15px;">Emergency Fund: ₹5,000 / ₹50,000</p>
+                <progress value="10" max="100"></progress> 10%
+            </div>
+            
+            <!-- Expense Classifier Breakdown -->
+            <div class="card" style="margin-top: 20px;">
+                <h2>Expense Breakdown (30 days)</h2>
+                <canvas id="expenseChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. Data Parsing ---
+        const ivpData = JSON.parse('{{ data.ivp_chart_data | safe }}');
+        const expenseData = JSON.parse('{{ data.expense_chart_data | safe }}');
+        
+        // IVP Chart Data Setup
+        const ivpLabels = ivpData.map(d => d.ds.substring(5)); // Show MM-DD
+        const ivp_lower = ivpData.map(d => d.yhat_lower);
+        const ivp_mean = ivpData.map(d => d.yhat);
+
+        // --- 2. Chart Functions ---
+
+        // IVP Chart (Prediction)
+        new Chart(document.getElementById('ivpChart'), {
+            type: 'line',
+            data: {
+                labels: ivpLabels,
+                datasets: [
+                    {
+                        label: 'Safe Minimum (Buffer)',
+                        data: ivp_lower,
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        fill: false,
+                        tension: 0.1
+                    },
+                    {
+                        label: 'Predicted Mean',
+                        data: ivp_mean,
+                        borderColor: 'rgba(153, 102, 255, 1)',
+                        fill: false,
+                        tension: 0.1
+                    }
+                ]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+        
+        // Expense Breakdown Chart (Classifier Output)
+        new Chart(document.getElementById('expenseChart'), {
+            type: 'doughnut',
+            data: {
+                labels: expenseData.labels,
+                datasets: [{
+                    label: 'Expense %',
+                    data: expenseData.data,
+                    backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#e74c3c', '#9b59b6']
+                }]
+            }
+        });
+
+        // Spending Behavior (Mock Data for Bar Chart - Can be made dynamic later)
+        new Chart(document.getElementById('spendingChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Avg Last 7 Days', 'Today (Mock)'],
+                datasets: [{
+                    label: 'Daily Spending (Avg vs Today)',
+                    data: [350, 480],
+                    backgroundColor: ['#556e7e', '#e74c3c'] 
+                }]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+    </script>
+</body>
+</html>
